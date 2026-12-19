@@ -1,6 +1,6 @@
 # Parchment desk
 
-A theme for the Claude desktop app: the conversation sits on an old wooden desk by candlelight. Claude's replies are written in ink on aged parchment, your own messages are lighter notes sealed with red wax, and an inkwell and quill rest in the corner. It comes with an optional quiet sound (a crackling candle, a quill's scratch when you send), which plays only after you press the speaker in the session's title bar.
+A fantasy theme for the Claude desktop app: the conversation unfolds under a starlit sky, above a castle on a hill, with golden sparks drifting upward. Claude's replies are illuminated manuscript pages with gold frames and ruby corners; your own messages are royal decrees with a crimson frame and a wax seal. It comes with an optional quiet sound (a soft drone and distant bells), which plays only after you press the speaker in the session's title bar.
 
 The full look shows in the desktop app. The mobile app shows the colors and the backdrop; the terminal is unchanged.
 

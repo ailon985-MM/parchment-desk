@@ -2,170 +2,204 @@ import type { Register, ThemeMessageRule, ThemeSetArgs } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
 
-// The app around the conversation: dark walnut, lamp-lit.
+// The app around the conversation: a starlit night in an old kingdom.
 const { theme, problems } = makeColors({
-  label: 'Parchment desk',
+  label: 'Enchanted night',
   only: 'dark',
-  roles: { accent: '#c8963e', danger: '#c0533f', success: '#7f9a4e', warning: '#d09a3a', pro: '#a47ab8' },
+  roles: { accent: '#d4a843', danger: '#c4485a', success: '#6fa86a', warning: '#d99a3a', pro: '#9a7ad0' },
   dark: {
     gray: {
       anchors: {
-        'surface-0': '#1e140c',
-        'surface-1': '#271a10',
-        'surface-2': '#2f2014',
-        'surface-3': '#352517',
-        'text-primary': '#f3e6cc',
-        'text-secondary': '#d6c4a2',
-        'text-muted': '#b09d7c',
+        'surface-0': '#120e22',
+        'surface-1': '#19142d',
+        'surface-2': '#1f1937',
+        'surface-3': '#241d3e',
+        'text-primary': '#f3e9cc',
+        'text-secondary': '#d6c9a6',
+        'text-muted': '#b2a68a',
       },
     },
   },
 })
 
-// ---- The desk: planks, grain, knots, a candle's glow, an inkwell and quill ----
+// ---- The scene: moonlit sky, stars, mountains, a castle, rising sparks ----
 
-function grain(): string {
-  // Deterministic pseudo-random, so the desk is the same every time.
-  let seed = 7
-  const rnd = (): number => {
-    seed = (seed * 16807) % 2147483647
-    return seed / 2147483647
+function rand(seed: number): () => number {
+  let s = seed
+  return () => {
+    s = (s * 16807) % 2147483647
+    return s / 2147483647
   }
-  const planks = [0, 210, 400, 620, 830]
-  const heights = [210, 190, 220, 210, 190]
-  const tones = ['#3a2314', '#33200f', '#3d2616', '#311e10', '#392314']
+}
+
+function stars(): string {
+  const r = rand(11)
   let out = ''
-  for (let p = 0; p < planks.length; p++) {
-    const y0 = planks[p] ?? 0
-    const h = heights[p] ?? 200
-    out += `<rect x="0" y="${y0}" width="1600" height="${h}" fill="${tones[p] ?? '#3a2314'}"/>`
-    let lines = ''
-    for (let i = 0; i < 14; i++) {
-      const y = y0 + 8 + rnd() * (h - 16)
-      const a = (rnd() - 0.5) * 14
-      const b = (rnd() - 0.5) * 14
-      lines += `M0 ${y.toFixed(0)}C400 ${(y + a).toFixed(0)} 800 ${(y - b).toFixed(0)} 1200 ${(y + b).toFixed(0)}S1600 ${(y - a).toFixed(0)} 1600 ${y.toFixed(0)}`
-    }
-    out += `<path d="${lines}" fill="none" stroke="#1a0e06" stroke-opacity="0.35" stroke-width="1.6"/>`
-    out += `<path d="${lines}" fill="none" stroke="#6b4426" stroke-opacity="0.18" stroke-width="0.8" transform="translate(0 3)"/>`
-    out += `<rect x="0" y="${y0 + h - 4}" width="1600" height="4" fill="#120904" opacity="0.8"/>`
-    out += `<rect x="0" y="${y0}" width="1600" height="2" fill="#5a3a20" opacity="0.35"/>`
+  for (let i = 0; i < 150; i++) {
+    const x = (r() * 1600).toFixed(0)
+    const y = (r() * 560).toFixed(0)
+    const size = (0.6 + r() * 1.6).toFixed(1)
+    const tw = i % 3 === 0 ? ` class="tw t${i % 4}"` : ''
+    out += `<circle cx="${x}" cy="${y}" r="${size}" fill="#fff6dc"${tw} opacity="0.8"/>`
   }
   return out
 }
 
-const KNOTS = [
-  [260, 300],
-  [1340, 520],
-  [720, 900],
-  [1480, 110],
+function sparks(): string {
+  const r = rand(29)
+  let out = ''
+  for (let i = 0; i < 26; i++) {
+    const x = (r() * 1600).toFixed(0)
+    const y = (760 + r() * 240).toFixed(0)
+    const size = (1.2 + r() * 2).toFixed(1)
+    const delay = (r() * 24).toFixed(1)
+    out += `<circle cx="${x}" cy="${y}" r="${size}" fill="#ffd77a" class="sp s${i % 3}" style="animation-delay:-${delay}s" opacity="0.7"/>`
+  }
+  return out
+}
+
+const WINDOWS = [
+  [192, 640],
+  [362, 625],
+  [281, 515],
+  [250, 600],
+  [312, 600],
+  [376, 668],
+  [206, 690],
 ]
   .map(
     ([x, y]) =>
-      `<g transform="translate(${x} ${y})" fill="none" stroke="#1a0d05">` +
-      `<ellipse rx="22" ry="9" fill="#24140a" stroke-opacity="0.6"/>` +
-      `<ellipse rx="40" ry="15" stroke-opacity="0.35"/>` +
-      `<ellipse rx="62" ry="21" stroke-opacity="0.2"/></g>`,
+      `<circle cx="${(x ?? 0) + 3}" cy="${(y ?? 0) + 6}" r="16" fill="url(#winGlow)"/>` +
+      `<rect x="${x}" y="${y}" width="7" height="12" rx="3.5" fill="#ffc766" class="win"/>`,
   )
   .join('')
 
 const SCENE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
 <style>
-.flame { animation: glow 5s ease-in-out infinite alternate; }
-.tip { animation: sway 3.4s ease-in-out infinite alternate; transform-origin: 1468px 168px; }
-@keyframes glow { from { opacity: 0.62; } to { opacity: 0.78; } }
-@keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+.tw { animation: tw 7s ease-in-out infinite alternate; }
+.t1 { animation-duration: 9s; }
+.t2 { animation-duration: 6s; animation-delay: -3s; }
+.t3 { animation-duration: 11s; animation-delay: -5s; }
+@keyframes tw { from { opacity: 0.35; } to { opacity: 0.95; } }
+.sp { animation: rise 26s linear infinite; }
+.s1 { animation-duration: 32s; }
+.s2 { animation-duration: 21s; }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.8; } 85% { opacity: 0.5; } 100% { transform: translateY(-620px); opacity: 0; } }
+.win { animation: win 6s ease-in-out infinite alternate; }
+@keyframes win { from { opacity: 0.75; } to { opacity: 1; } }
+.mist { animation: drift 40s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(-40px); } to { transform: translateX(60px); } }
+.halo { animation: halo 9s ease-in-out infinite alternate; }
+@keyframes halo { from { opacity: 0.55; } to { opacity: 0.8; } }
 </style>
 <defs>
-<radialGradient id="lamp" cx="0.92" cy="0.12" r="0.9">
-<stop offset="0" stop-color="#ffb45a" stop-opacity="0.45"/>
-<stop offset="0.35" stop-color="#d97a2a" stop-opacity="0.16"/>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#07061a"/>
+<stop offset="0.45" stop-color="#171038"/>
+<stop offset="0.75" stop-color="#2f1b4d"/>
+<stop offset="1" stop-color="#3d2352"/>
+</linearGradient>
+<radialGradient id="moonGlow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#ffeec2" stop-opacity="0.55"/>
+<stop offset="0.4" stop-color="#c9a6ff" stop-opacity="0.14"/>
 <stop offset="1" stop-color="#000000" stop-opacity="0"/>
 </radialGradient>
-<radialGradient id="vig" cx="0.5" cy="0.5" r="0.75">
-<stop offset="0.55" stop-color="#000000" stop-opacity="0"/>
-<stop offset="1" stop-color="#000000" stop-opacity="0.7"/>
+<radialGradient id="moon" cx="0.42" cy="0.4" r="0.6">
+<stop offset="0" stop-color="#fff8e2"/>
+<stop offset="1" stop-color="#e8d29c"/>
 </radialGradient>
-<radialGradient id="ink" cx="0.4" cy="0.35" r="0.7">
-<stop offset="0" stop-color="#3b4a5c"/>
-<stop offset="1" stop-color="#0b0f16"/>
+<radialGradient id="winGlow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#ffb84d" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#ffb84d" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="vig" cx="0.5" cy="0.45" r="0.8">
+<stop offset="0.6" stop-color="#000000" stop-opacity="0"/>
+<stop offset="1" stop-color="#000000" stop-opacity="0.6"/>
 </radialGradient>
 </defs>
-${grain()}
-${KNOTS}
-<rect class="flame" width="1600" height="1000" fill="url(#lamp)"/>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+${stars()}
+<circle class="halo" cx="430" cy="190" r="260" fill="url(#moonGlow)"/>
+<circle cx="430" cy="190" r="68" fill="url(#moon)"/>
+<circle cx="408" cy="172" r="11" fill="#dcc48c" opacity="0.5"/>
+<circle cx="452" cy="214" r="7" fill="#dcc48c" opacity="0.45"/>
+<circle cx="446" cy="160" r="5" fill="#dcc48c" opacity="0.4"/>
+<path d="M0 640L120 560L220 610L360 520L470 600L600 540L760 620L900 555L1040 630L1180 565L1320 640L1460 575L1600 630V1000H0Z" fill="#251a42"/>
+<path d="M0 690L160 630L300 665L460 610L640 680L820 640L1000 700L1180 650L1380 705L1600 660V1000H0Z" fill="#1b1433"/>
+<g class="mist" opacity="0.5">
+<ellipse cx="500" cy="700" rx="420" ry="34" fill="#9c86d6" opacity="0.12"/>
+<ellipse cx="1150" cy="725" rx="480" ry="30" fill="#9c86d6" opacity="0.1"/>
+</g>
+<path d="M0 770C150 700 300 690 480 735S800 800 1000 785S1400 745 1600 775V1000H0Z" fill="#110c22"/>
+<g fill="#0c0919">
+<rect x="140" y="660" width="300" height="90"/>
+<rect x="230" y="560" width="110" height="190"/>
+<rect x="180" y="600" width="45" height="150"/>
+<path d="M172 602L202 528L232 602Z"/>
+<rect x="345" y="590" width="45" height="160"/>
+<path d="M337 592L367 512L397 592Z"/>
+<rect x="268" y="480" width="34" height="100"/>
+<path d="M260 482L285 396L310 482Z"/>
+<rect x="232" y="546" width="12" height="16"/>
+<rect x="326" y="546" width="12" height="16"/>
+<rect x="140" y="648" width="14" height="14"/>
+<rect x="170" y="648" width="14" height="14"/>
+<rect x="400" y="648" width="14" height="14"/>
+<rect x="426" y="648" width="14" height="14"/>
+</g>
+<path d="M285 396V366" stroke="#0c0919" stroke-width="2"/>
+<path d="M285 366L312 373L285 380Z" fill="#7a1f2a"/>
+${WINDOWS}
+${sparks()}
 <rect width="1600" height="1000" fill="url(#vig)"/>
-<svg x="0" y="0" width="1600" height="1000" viewBox="0 0 300 300" preserveAspectRatio="xMaxYMin meet">
-<ellipse cx="250" cy="58" rx="32" ry="8" fill="#000000" opacity="0.45"/>
-<rect x="236" y="22" width="26" height="36" rx="3" fill="#e9dcc0"/>
-<rect x="236" y="22" width="8" height="36" rx="3" fill="#ffffff" opacity="0.25"/>
-<path d="M232 56h34l-4 5h-26z" fill="#8a6a3a"/>
-<path d="M248 22c-1 -3 2 -6 1 -9" stroke="#2a1a0c" stroke-width="1.4" fill="none"/>
-<g class="tip"><path d="M249 13c-5 -6 -3 -14 1 -19c3 6 6 12 -1 19z" fill="#ffd27a"/><path d="M249 11c-2 -3 -1 -7 1 -9c1 3 2 6 -1 9z" fill="#fff4d0"/></g>
-</svg>
-<svg x="0" y="0" width="1600" height="1000" viewBox="0 0 300 300" preserveAspectRatio="xMinYMax meet">
-<ellipse cx="52" cy="284" rx="40" ry="10" fill="#000000" opacity="0.5"/>
-<path d="M22 282c-4 -18 2 -34 14 -40h32c12 6 18 22 14 40z" fill="url(#ink)"/>
-<rect x="38" y="232" width="28" height="12" rx="3" fill="#1a2028"/>
-<path d="M30 262c10 -10 30 -12 44 -4" stroke="#8fa3b8" stroke-opacity="0.35" stroke-width="2" fill="none"/>
-<path d="M56 236L118 120" stroke="#2a1d10" stroke-width="2"/>
-<path d="M118 120c20 -40 60 -70 98 -86c-14 30 -50 74 -92 92z" fill="#e8dfcf"/>
-<path d="M118 120c30 -34 64 -62 98 -86" stroke="#9c8f7a" stroke-width="1.2" fill="none"/>
-<path d="M130 112l-6 -14M144 100l-4 -16M160 86l-2 -16M176 72l0 -14" stroke="#c9bda8" stroke-width="1" fill="none"/>
-</svg>
 </svg>`
 
-// ---- The paper ----
+// ---- The scrolls ----
 
-const INK = '#2a1a0c'
+const INK = '#2b1608'
+const PARCHMENT = '#f2e4c0'
 
-// Aged parchment: uneven edges, darker rim, a faint stain in one corner.
-const PARCHMENT: ThemeMessageRule = {
+// An illuminated manuscript page: rough edge, a double gold frame, gold corners with a ruby.
+const MANUSCRIPT: ThemeMessageRule = {
   color: INK,
-  backgroundColor: '#ecdcb6',
-  padding: 22,
-  shadow: { x: 0, y: 6, blur: 18, color: '#000000aa' },
+  backgroundColor: PARCHMENT,
+  padding: 28,
+  shadow: { x: 0, y: 8, blur: 24, color: '#000000b0' },
   fill: {
     vector: {
-      viewBox: 96,
-      slice: 24,
+      viewBox: 112,
+      slice: 30,
       paths: [
-        {
-          d: 'M3 5C20 2 40 6 60 3S88 5 93 2C95 20 92 40 94 60S92 86 95 93C76 95 56 91 36 94S10 92 2 95C4 76 1 56 3 36S2 12 3 5Z',
-          color: '#c9a86a',
-        },
-        {
-          d: 'M6 8C22 5 42 9 60 6S86 8 90 6C92 22 89 42 91 60S89 84 91 90C74 92 56 88 36 91S12 89 6 91C8 74 5 56 7 36S6 14 6 8Z',
-          color: '#ecdcb6',
-        },
-        { d: 'M80 74c6 -2 10 4 8 9c-3 5 -10 4 -11 -1c-1 -4 0 -7 3 -8z', color: '#d9c08e' },
-        { d: 'M14 12c3 -1 5 2 3 4c-2 1 -4 0 -3 -4z', color: '#d5b989' },
+        { d: 'M2 4C30 1 80 5 110 3C111 40 109 75 110 109C80 111 30 108 3 110C1 75 4 40 2 4Z', color: '#9c7240' },
+        { d: 'M5 7C30 5 80 8 107 6C108 40 106 75 107 106C80 108 30 105 6 107C4 75 7 40 5 7Z', color: PARCHMENT },
+        { d: 'M13 13H99V99H13Z', strokeWidth: 1.6, color: '#b8892e' },
+        { d: 'M17 17H95V95H17Z', strokeWidth: 0.7, color: '#c9a24a' },
+        { d: 'M13 5L21 13L13 21L5 13Z M99 5L107 13L99 21L91 13Z M99 91L107 99L99 107L91 99Z M13 91L21 99L13 107L5 99Z', color: '#c69a36' },
+        { d: 'M13 10.5A2.5 2.5 0 1 0 13 15.5A2.5 2.5 0 1 0 13 10.5Z M99 10.5A2.5 2.5 0 1 0 99 15.5A2.5 2.5 0 1 0 99 10.5Z M99 96.5A2.5 2.5 0 1 0 99 101.5A2.5 2.5 0 1 0 99 96.5Z M13 96.5A2.5 2.5 0 1 0 13 101.5A2.5 2.5 0 1 0 13 96.5Z', color: '#8e1d2a' },
       ],
     },
   },
 }
 
-// The person's note: lighter, newer paper, sealed with red wax.
-const NOTE: ThemeMessageRule = {
+// The person's words: a royal decree, a crimson frame and a wax seal.
+const DECREE_BG = '#ecd9ad'
+const DECREE: ThemeMessageRule = {
   color: INK,
-  backgroundColor: '#f6ecd4',
-  padding: 20,
-  paddingTop: 24,
-  shadow: { x: 0, y: 5, blur: 14, color: '#00000099' },
+  backgroundColor: DECREE_BG,
+  padding: 24,
+  paddingTop: 28,
+  shadow: { x: 0, y: 6, blur: 18, color: '#000000a0' },
   fill: {
     vector: {
-      viewBox: 96,
-      slice: [26, 26, 22, 22],
+      viewBox: 112,
+      slice: 30,
       paths: [
-        { d: 'M2 4L94 2L95 94L3 95Z', color: '#d8c49a' },
-        { d: 'M5 7L91 5L92 91L6 92Z', color: '#f6ecd4' },
-        // wax seal, top corner
-        {
-          d: 'M86 2c5 -1 9 3 10 7c3 2 2 8 -1 10c0 5 -5 8 -9 7c-4 3 -10 1 -11 -3c-4 -2 -4 -8 -1 -10c0 -5 6 -9 12 -11z',
-          color: '#8e1d1a',
-        },
-        { d: 'M85 8c4 0 7 3 7 6s-3 6 -7 6s-7 -3 -7 -6s3 -6 7 -6z', color: '#b0302a' },
-        { d: 'M85 11v6M82 14h6', strokeWidth: 1.2, color: '#6e1210' },
+        { d: 'M3 5C30 2 80 6 109 4C110 40 108 75 109 108C80 110 30 107 4 109C2 75 5 40 3 5Z', color: '#8a5f34' },
+        { d: 'M6 8C30 6 80 9 106 7C107 40 105 75 106 105C80 107 30 104 7 106C5 75 8 40 6 8Z', color: DECREE_BG },
+        { d: 'M14 14H98V98H14Z', strokeWidth: 1.4, color: '#8e1d2a' },
+        { d: 'M96 2C102 1 107 5 108 10C111 13 110 19 107 22C107 28 101 31 96 30C91 33 84 31 83 26C79 23 79 16 82 13C83 7 90 3 96 2Z', color: '#8e1d1a' },
+        { d: 'M95 9C100 9 104 12 104 16S100 23 95 23S86 20 86 16S90 9 95 9Z', color: '#b0302a' },
+        { d: 'M95 12V20M91 16H99', strokeWidth: 1.2, color: '#6e1210' },
       ],
     },
   },
@@ -173,35 +207,35 @@ const NOTE: ThemeMessageRule = {
 
 const LOOK: ThemeSetArgs = {
   colors: theme,
-  backdrop: { scene: 'desk', glass: { blur: 6, tint: '#1e140c', opacity: 0.25 } },
+  backdrop: { scene: 'kingdom', glass: { blur: 2, tint: '#120e22', opacity: 0.15 } },
   style: {
-    Text: { fontFamily: ['serif'], fontSize: 17, lineHeight: 28 },
-    Heading: { fontFamily: ['serif'], fontWeight: 'bold', color: '#5a1e0e' },
-    AssistantMessage: [
-      { ...PARCHMENT, rotate: -0.6 },
-      { ...PARCHMENT, rotate: 0.5 },
-      { ...PARCHMENT, rotate: -0.3 },
-    ],
-    UserMessage: [
-      { ...NOTE, rotate: 0.8 },
-      { ...NOTE, rotate: -0.7 },
-    ],
-    ToolUse: { color: '#3a2a18', fontFamily: ['serif'], backgroundColor: '#e2cfa4', radius: 3, paddingX: 10, borderColor: '#a9864f', borderWidth: 1 },
+    Text: { fontFamily: ['serif'], fontSize: 19, lineHeight: 31, letterSpacing: 0.3 },
+    Heading: { fontFamily: ['serif'], fontWeight: 'bold', color: '#7a1f1f' },
+    AssistantMessage: [MANUSCRIPT, { ...MANUSCRIPT, rotate: 0.3 }, { ...MANUSCRIPT, rotate: -0.3 }],
+    UserMessage: [DECREE, { ...DECREE, rotate: -0.4 }],
+    ToolUse: {
+      color: '#f0dfb4',
+      fontFamily: ['serif'],
+      backgroundColor: '#241a3a',
+      radius: 4,
+      paddingX: 12,
+      borderColor: '#b8892e',
+      borderWidth: 1,
+    },
   },
 }
 
 const SOUND: ThemeSetArgs['sound'] = {
   ambience: {
     layers: [
-      { wave: 'brown', drone: true, gain: 0.06, filter: { type: 'lowpass', hz: 400 } },
-      { wave: 'crackle', scatter: 0.4, gain: 0.08, release: 0.15, filter: { type: 'bandpass', hz: 2200 } },
+      { wave: 'sine', drone: true, notes: ['D3', 'A3'], gain: 0.05, tremolo: { hz: 0.1, depth: 0.4 } },
+      { wave: 'bell', scatter: 0.08, notes: ['D5', 'F#5', 'A5', 'E6'], gain: 0.06, release: 2.5 },
     ],
+    reverb: 0.5,
   },
   cues: {
-    // a quill's scratch
-    send: { layers: [{ wave: 'white', gain: 0.18, attack: 0.02, release: 0.25, filter: { type: 'bandpass', hz: 3500, to: 5500 } }] },
-    // a soft knock on wood
-    done: { layers: [{ wave: 'triangle', notes: ['G3', 'D4'], step: 0.12, gain: 0.25, release: 0.5 }] },
+    send: { layers: [{ wave: 'bell', notes: ['A5', 'D6'], step: 0.09, gain: 0.18, release: 1.2 }] },
+    done: { layers: [{ wave: 'bell', notes: ['D5', 'F#5', 'A5'], step: 0.12, gain: 0.2, release: 1.6 }] },
   },
 }
 
@@ -230,6 +264,6 @@ export const register: Register = on => {
       return next(e)
     }
     const { Svg } = $.ui.resolve(e)
-    return <Svg source={SCENE} alt="An old wooden desk by candlelight, with an inkwell and a quill" />
+    return <Svg source={SCENE} alt="A starlit night over a castle on a hill, golden sparks rising" />
   })
 }
