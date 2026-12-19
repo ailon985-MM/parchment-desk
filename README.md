@@ -1,6 +1,6 @@
-# Parchment desk
+# Red HUD (parchment-desk)
 
-A fantasy theme for the Claude desktop app: the conversation unfolds under a starlit sky, above a castle on a hill, with golden sparks drifting upward. Claude's replies are illuminated manuscript pages with gold frames and ruby corners; your own messages are royal decrees with a crimson frame and a wax seal. It comes with an optional quiet sound (a soft drone and distant bells), which plays only after you press the speaker in the session's title bar.
+A theme for the Claude desktop app in the style of a red-and-black heads-up display: slowly turning rings around a glowing core, a radar sweep, a faint grid and a scan line on black. Every message sits in a black panel with red corner brackets, in hacker-green monospace text. It comes with an optional quiet sound (a low hum and short beeps), which plays only after you press the speaker in the session's title bar.
 
 The full look shows in the desktop app. The mobile app shows the colors and the backdrop; the terminal is unchanged.
 
