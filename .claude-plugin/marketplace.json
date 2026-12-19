@@ -1,0 +1,5 @@
+{
+  "name": "parchment-desk",
+  "owner": { "name": "parchment-desk" },
+  "plugins": [{ "name": "parchment-desk", "source": "./" }]
+}
